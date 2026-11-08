@@ -130,3 +130,15 @@
     margin-left: 0
   }
 }
+
+// phone: the two photos are narrow, so the label sits above its note instead of beside it
+@include phone {
+  .mode span {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .mode b {
+    font-size: 20px;
+  }
+}

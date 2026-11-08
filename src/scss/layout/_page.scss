@@ -232,3 +232,25 @@
 .bhint .to {
   display: none
 }
+
+// the link type ("live site", "code", "study") sits right after the name, not loose in the row
+.plist .ptype {
+  margin-right: auto;
+  align-self: center;
+}
+
+// phone: name on its own line, details underneath, left aligned and readable
+@include phone {
+  .plist a,
+  .plist div {
+    flex-wrap: wrap;
+    row-gap: 10px;
+    font-size: clamp(30px, 10vw, 44px);
+  }
+
+  .plist span {
+    flex: 1 0 100%;
+    text-align: left;
+    max-width: 52ch;
+  }
+}
