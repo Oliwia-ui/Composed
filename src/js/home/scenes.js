@@ -9,8 +9,7 @@ export function heroIntro({ L }) {
   // intro so the first frame isn't empty
   gsap.timeline({ delay: .2 })
     .to('#heroLine', { scaleX: 1, duration: 1, ease: 'expo.inOut' })
-    .to('#t1', { clipPath: 'inset(0 0% 0 0)', duration: .9, ease: 'steps(18)' }, '-=.3')
-    .to(shuffle(L).slice(0, 2), { opacity: 1, duration: .01, stagger: .18 }, '-=.2');
+    .to('#t1', { clipPath: 'inset(0 0% 0 0)', duration: .9, ease: 'steps(18)' }, '-=.3');
 }
 
 export function scenes({ L, sayW, helpW, quietW, overW, Es }) {
@@ -21,13 +20,13 @@ export function scenes({ L, sayW, helpW, quietW, overW, Es }) {
     depthEl.textContent = (p > .98 ? 0 : d).toFixed(1) + ' m';
   } });
 
-  /* 1. hero: letters surface one by one */
+  /* 1. hero: the timeline runs 0 → 1 over the pinned scroll.
+     nothing until 20%, then the letters surface one by one until the word is whole at 80%; the last 20% just holds it */
   const order = shuffle(L.map((_, i) => i));
   const htl = gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=180%', pin: '#hero .pin', scrub: true } });
-  order.forEach((i, k) => htl.to(L[i], { opacity: 1, duration: .02 }, .1 + k * .1));
+  order.forEach((i, k) => htl.to(L[i], { opacity: 1, duration: .02 }, .2 + k * (.58 / (L.length - 1))));
   htl.to('#hero .ghostblock', { yPercent: -18, filter: 'blur(4px)', duration: 1 }, 0)
-    .to('#t2', { opacity: 0, duration: .1 }, .9)
-    .to('#word', { yPercent: -6, duration: .3 }, 1.15);
+    .to('#t2', { opacity: 0, duration: .1 }, .7);
 
   /* 2. about */
   gsap.set(sayW, { opacity: 0 });
