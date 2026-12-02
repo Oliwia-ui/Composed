@@ -115,16 +115,6 @@
   -webkit-text-stroke: 0 !important
 }
 
-/* page titles: hovering a letter turns it blue instead of a black block */
-.bpage .pt .l.inv {
-  background: none !important;
-  color: var(--dot) !important
-}
-
-.bpage[data-mode="after"] .pt .l.inv {
-  color: #7f95ff !important
-}
-
 @include phone {
   .modes {
     margin-left: 0

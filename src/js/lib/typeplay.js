@@ -1,5 +1,4 @@
-// Type that won't sit still: a few pieces of type keep changing face and colour,
-// and any letter you touch inverts for a moment.
+// Type that won't sit still: a few pieces of type keep changing face and colour.
 import { RM, shuffle } from './env.js';
 import { state } from './text.js';
 
@@ -33,9 +32,4 @@ export function startTypeplay() {
       });
     });
   }, 3200);
-
-  document.addEventListener('pointerover', e => {
-    const t = e.target.closest && e.target.closest('.l,.gw'); if (!t) return;
-    t.classList.add('inv'); clearTimeout(t._iv); t._iv = setTimeout(() => t.classList.remove('inv'), 700);
-  });
 }

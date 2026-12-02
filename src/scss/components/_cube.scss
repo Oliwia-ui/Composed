@@ -273,3 +273,21 @@ html:not(:has(.case.on, .bpage.on)) body {
   touch-action: none;
   -webkit-tap-highlight-color: transparent
 }
+
+/* scrolled down: the cube waits small in the bottom-right corner and grows back when you hover or tap it */
+.bhint {
+  transition: color .6s, opacity .4s
+}
+
+html.docked:not(.cubeopen) .bhint {
+  opacity: 0
+}
+
+/* keep the edges a hairline at any size: --ow is 1px divided by the cube's scale */
+.bface {
+  outline-width: var(--ow, 1px)
+}
+
+html.noblend.past.docked .bg3d:not(.away) {
+  opacity: 1
+}

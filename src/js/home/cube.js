@@ -1,6 +1,8 @@
 // The background cube: the site's navigation.
 // Spin it by dragging anywhere, click a side and it zooms in until that side fills the screen,
 // then its page loads. Coming back, the cube zooms out of the side you left from.
+// Scroll down and it shrinks into the bottom-right corner; hover it there (or tap it) and it grows back to full size
+// so you can use it, then it shrinks away again when you leave.
 import { gsap } from '../lib/motion.js';
 import { RM } from '../lib/env.js';
 
@@ -16,10 +18,28 @@ export function makeCube({ live, getLenis }) {
   const visEl = document.getElementById('vision');
   const FACES = [...bc.querySelectorAll('.bface')];
   const st = { rx: -16, ry: 28, vx: 0, vy: 0, x: 0, y: 0, s: 1 };
+  let cmx = -1e5, cmy = -1e5, ctype = 'mouse';
   let mode = 'rest', front = 'home';
   const restPos = () => innerWidth <= 720 ? [innerWidth * .5, innerHeight * .55] : [innerWidth * .7, innerHeight * .55];
   [st.x, st.y] = restPos();
   addEventListener('resize', () => { if (mode === 'rest') [st.x, st.y] = restPos(); });
+
+  /* ---------- the dock: small in the corner once you scroll ---------- */
+  // p: how far it has shrunk away (follows the scroll), o: how far it has grown back open (follows the pointer)
+  const dk = { p: 0, o: 0, open: false, t: 0, leaving: false };
+  const disp = { x: st.x, y: st.y, s: 1 }; // where the cube is actually drawn
+  const phone = () => innerWidth <= 720;
+  const smallPx = () => phone() ? 54 : 68;
+  const dockPos = () => { const h = smallPx() * .78; return [innerWidth - 16 - h, innerHeight - (phone() ? 46 : 40) - h]; };
+  const openPos = () => { const b = bc.offsetWidth, m = phone() ? .62 : .78; return [Math.max(innerWidth / 2, innerWidth - b * m), Math.max(innerHeight / 2, innerHeight - b * m)]; };
+  const dockGoal = () => Math.min(1, Math.max(0, (scrollY - innerHeight * .08) / (innerHeight * .5)));
+  const docked = () => dk.p > .5;
+  const near = (k = 1) => Math.hypot(cmx - disp.x, cmy - disp.y) < bc.offsetWidth * disp.s * .82 * k + 14;
+  const setOpen = v => { clearTimeout(dk.t); dk.leaving = false; dk.open = v; document.documentElement.classList.toggle('cubeopen', v); };
+  const closeSoon = () => { clearTimeout(dk.t); dk.t = setTimeout(() => setOpen(false), 450); };
+  // keyboard: tabbing onto a side opens the small cube
+  bc.addEventListener('focusin', () => docked() && setOpen(true));
+  bc.addEventListener('focusout', () => docked() && closeSoon());
   const scrollRot = () => live ? scrollY * .045 : 0;
   const rad = d => d * Math.PI / 180;
   const cover = () => Math.max(innerWidth, innerHeight) / bc.offsetWidth * 1.9;
@@ -35,6 +55,12 @@ export function makeCube({ live, getLenis }) {
   addEventListener('pointerdown', e => {
     if (mode !== 'rest' || e.button > 0) return;
     const t = e.target; if (t.closest && t.closest(NOPE)) return;
+    if (docked()) {
+      // tapping the small cube opens it; tapping anywhere else closes it again
+      cmx = e.clientX; cmy = e.clientY;
+      if (!dk.open) { if (near()) setOpen(true); return; }
+      if (!near(1.05)) { if (e.pointerType === 'touch') setOpen(false); return; }
+    }
     down = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, face: document.elementsFromPoint(e.clientX, e.clientY).map(el => el.closest && el.closest('.bface')).find(Boolean) };
     moved = 0; lt = e.timeStamp; st.vx = st.vy = 0;
   });
@@ -46,7 +72,7 @@ export function makeCube({ live, getLenis }) {
     if (moved > 5) { document.documentElement.classList.add('spin'); st.ry += dx * k; st.vx = dx * k / dt * 16; if (!tch) { st.rx -= dy * k; st.vy = -dy * k / dt * 16; } }
     down.lx = e.clientX; down.ly = e.clientY; lt = e.timeStamp;
   });
-  const up = () => { if (!down) return; const f = down.face; down = null; document.documentElement.classList.remove('spin'); if (moved <= 5 && f) go(f.dataset.p); };
+  const up = () => { if (!down) return; const f = down.face; down = null; document.documentElement.classList.remove('spin'); if (moved <= 5 && f && (!docked() || dk.o > .8)) go(f.dataset.p); };
   // the browser cancels the pointer when a swipe turns into a page scroll: stop turning, never open a side
   const cancel = () => { down = null; document.documentElement.classList.remove('spin'); };
   addEventListener('pointerup', up); addEventListener('pointercancel', cancel);
@@ -54,7 +80,6 @@ export function makeCube({ live, getLenis }) {
 
   /* ---------- the lens: each side carries an inverted copy of itself, clipped to a circle under the pointer ---------- */
   FACES.forEach(f => { const o = document.createElement('span'); o.className = 'inv'; o.setAttribute('aria-hidden', 'true'); o.innerHTML = f.innerHTML; f.appendChild(o); f._inv = o; f._r = 0; f._tx = 0; f._ty = 0; });
-  let cmx = -1e5, cmy = -1e5, ctype = 'mouse';
   addEventListener('pointermove', e => { cmx = e.clientX; cmy = e.clientY; ctype = e.pointerType; }, { passive: true });
   document.addEventListener('pointerleave', () => { cmx = cmy = -1e5; });
   const rX = (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c]; };
@@ -63,8 +88,8 @@ export function makeCube({ live, getLenis }) {
   const det = M => M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0]);
   // which side is under the pointer, and where on it: a ray from the eye solved against each face
   function hitTest(rx, ry) {
-    const h = bc.offsetWidth / 2, D = 1800, sx = cmx - st.x, sy = cmy - st.y, A = rad(rx), B = rad(ry);
-    const W = (i, u, v) => { const p = rX(rY(FROT[i]([u, v, h]), B), A); return [p[0] * st.s, p[1] * st.s, p[2] * st.s]; };
+    const h = bc.offsetWidth / 2, D = 1800, sx = cmx - disp.x, sy = cmy - disp.y, A = rad(rx), B = rad(ry), S = disp.s;
+    const W = (i, u, v) => { const p = rX(rY(FROT[i]([u, v, h]), B), A); return [p[0] * S, p[1] * S, p[2] * S]; };
     let best = null;
     for (let i = 0; i < 6; i++) {
       const c = W(i, 0, 0), x1 = W(i, 1, 0), y1 = W(i, 0, 1);
@@ -94,7 +119,7 @@ export function makeCube({ live, getLenis }) {
     if (k === 'home') { const l = getLenis(); l ? l.scrollTo(0, { duration: 1.8 }) : scrollTo({ top: 0, behavior: 'smooth' }); spinTo(k); return; }
     sessionStorage.setItem(FROM_KEY, k);
     if (RM) { location.href = PAGES[k]; return; }
-    st.ry += scrollRot(); mode = 'zoom'; st.vx = st.vy = 0; getLenis() && getLenis().stop();
+    st.ry += scrollRot(); Object.assign(st, disp); mode = 'zoom'; st.vx = st.vy = 0; getLenis() && getLenis().stop();
     const t = target(k, true);
     gsap.timeline({ onComplete: () => { location.href = PAGES[k]; } })
       .to(st, { rx: t.rx, ry: t.ry, duration: .8, ease: 'power3.inOut' })
@@ -104,12 +129,13 @@ export function makeCube({ live, getLenis }) {
 
   // back on the home page: start inside the side you left from and zoom back out to the cube
   function returnFrom(k) {
-    if (!ANG[k] || RM) { mode = 'rest'; st.s = 1; [st.x, st.y] = restPos(); return; }
+    if (!ANG[k] || RM) { mode = 'rest'; st.s = 1; [st.x, st.y] = restPos(); dk.p = dockGoal(); return; }
     const t = target(k, true);
     Object.assign(st, { rx: t.rx, ry: t.ry, x: innerWidth / 2, y: innerHeight / 2, s: cover(), vx: 0, vy: 0 });
     mode = 'zoom';
     const [x0, y0] = restPos();
-    gsap.timeline({ onComplete: () => { st.ry -= scrollRot(); mode = 'rest'; getLenis() && getLenis().start(); } })
+    dk.p = 0; setOpen(false);
+    gsap.timeline({ onComplete: () => { st.ry -= scrollRot(); [st.x, st.y] = restPos(); st.s = 1; mode = 'rest'; getLenis() && getLenis().start(); } })
       .to(st, { s: 1, duration: .9, ease: 'expo.out' }, .05)
       .to(st, { x: x0, y: y0, duration: 1, ease: 'power3.inOut' }, .15)
       .to(st, { rx: st.rx - 16, ry: st.ry + 28, duration: 1.1, ease: 'power3.out' }, .2);
@@ -131,16 +157,33 @@ export function makeCube({ live, getLenis }) {
       st.ry += st.vx; st.rx += st.vy; st.vx *= .95; st.vy *= .95;
       if (Math.abs(st.vx) < .02 && live && !RM) st.ry += .04; // idle drift
     }
-    // the cube steps aside while the big sentence composes
+    // shrink into the corner as you scroll; grow back while the pointer is on it
+    if (mode === 'rest') {
+      const k = RM ? 1 : .12;
+      dk.p += (dockGoal() - dk.p) * k;
+      if (!docked()) { if (dk.open) setOpen(false); }
+      else if (dk.open && !down && ctype !== 'touch' && !bc.contains(document.activeElement)) {
+        if (near()) { clearTimeout(dk.t); dk.leaving = false; } else if (!dk.leaving) { dk.leaving = true; closeSoon(); }
+      }
+      else if (!dk.open && ctype !== 'touch' && near()) setOpen(true);
+      dk.o += ((dk.open ? 1 : 0) - dk.o) * (RM ? 1 : .14);
+      const [rx0, ry0] = restPos(), [dx, dy] = dockPos(), [ox, oy] = openPos(), sm = smallPx() / bc.offsetWidth;
+      const cx = dx + (ox - dx) * dk.o, cy = dy + (oy - dy) * dk.o, cs = sm + (1 - sm) * dk.o;
+      disp.x = rx0 + (cx - rx0) * dk.p; disp.y = ry0 + (cy - ry0) * dk.p; disp.s = 1 + (cs - 1) * dk.p;
+    } else { disp.x = st.x; disp.y = st.y; disp.s = st.s; }
+    document.documentElement.classList.toggle('docked', mode === 'rest' && docked());
+    // the big cube steps aside while the big sentence composes (the small one stays in its corner)
     const vr = visEl.getBoundingClientRect();
-    const away = mode === 'rest' && vr.top < innerHeight * .5 && vr.bottom > innerHeight * .5;
+    const away = mode === 'rest' && !docked() && vr.top < innerHeight * .5 && vr.bottom > innerHeight * .5;
     wrap.classList.toggle('away', away);
     const rx = st.rx, ry = st.ry + (mode === 'rest' ? scrollRot() : 0);
-    wrap.style.left = st.x + 'px'; wrap.style.top = st.y + 'px';
-    bc.style.transform = `scale(${st.s}) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    wrap.style.left = disp.x + 'px'; wrap.style.top = disp.y + 'px';
+    bc.style.transform = `scale(${disp.s}) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    bc.style.setProperty('--ow', Math.min(6, 1 / disp.s).toFixed(2) + 'px');
     const f = frontOf(rx, ry); if (f !== front) { front = f; faceLbl.textContent = f; }
     const blocked = (() => { const el = document.elementFromPoint(cmx, cmy); return el && el.closest && el.closest(NOPE); })();
-    const hit = mode === 'rest' && !away && ctype !== 'touch' && !blocked && cmx > -1e4 ? hitTest(rx, ry) : null;
+    const usable = !docked() || dk.o > .8;
+    const hit = mode === 'rest' && !away && usable && ctype !== 'touch' && !blocked && cmx > -1e4 ? hitTest(rx, ry) : null;
     const hf = hit ? FACES[hit.i] : null;
     if (hf !== hov) { hov = hf; document.documentElement.classList.toggle('overface', !!hov); }
     const R = bc.offsetWidth * .16;

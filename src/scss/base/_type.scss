@@ -96,14 +96,6 @@
   color: var(--ghost)
 }
 
-.l.inv,
-.gw.inv {
-  background: var(--blue);
-  color: var(--bgc) !important;
-  -webkit-text-stroke: 0;
-  filter: none
-}
-
 .blue {
   color: var(--blue);
   transition: color .6s
