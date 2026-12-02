@@ -3,7 +3,7 @@
 // then its page loads. Coming back, the cube zooms out of the side you left from.
 // Scroll down and it shrinks into the bottom-right corner; hover it there (or tap it) and it grows back to full size
 // so you can use it, then it shrinks away again when you leave.
-import { gsap } from '../lib/motion.js';
+import { gsap, ScrollTrigger } from '../lib/motion.js';
 import { RM } from '../lib/env.js';
 
 const PAGES = { about: 'about.html', work: 'work.html', process: 'process.html', play: 'playground.html', hello: 'contact.html' };
@@ -32,7 +32,9 @@ export function makeCube({ live, getLenis }) {
   const smallPx = () => phone() ? 54 : 68;
   const dockPos = () => { const h = smallPx() * .78; return [innerWidth - 16 - h, innerHeight - (phone() ? 46 : 40) - h]; };
   const openPos = () => { const b = bc.offsetWidth, m = phone() ? .62 : .78; return [Math.max(innerWidth / 2, innerWidth - b * m), Math.max(innerHeight / 2, innerHeight - b * m)]; };
-  const dockGoal = () => Math.min(1, Math.max(0, (scrollY - innerHeight * .08) / (innerHeight * .5)));
+  // the cube only starts shrinking once the hero is done (the word fully there and held), i.e. at the end of its pinned scroll
+  const heroEnd = () => { const t = ScrollTrigger.getAll().find(t => t.pin && t.trigger && t.trigger.id === 'hero'); return t ? t.end : innerHeight * .08; };
+  const dockGoal = () => Math.min(1, Math.max(0, (scrollY - heroEnd()) / (innerHeight * .5)));
   const docked = () => dk.p > .5;
   const near = (k = 1) => Math.hypot(cmx - disp.x, cmy - disp.y) < bc.offsetWidth * disp.s * .82 * k + 14;
   const setOpen = v => { clearTimeout(dk.t); dk.leaving = false; dk.open = v; document.documentElement.classList.toggle('cubeopen', v); };
