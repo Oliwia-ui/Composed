@@ -1,14 +1,20 @@
 // Home 1: hero.
+@use '../abstracts' as *;
 /* ---------- 1. hero ---------- */
+/* the big word sits on top of the line, the line hangs off the grid cross, the cube waits underneath */
+#hero {
+  --lineY: 32%
+}
+
 #hero .hline {
-  top: 20%;
+  top: var(--lineY);
   left: var(--cross)
 }
 
 #hero .t1 {
   position: absolute;
   left: calc(var(--cross) + 14px);
-  top: calc(20% + 14px)
+  top: calc(var(--lineY) + 14px)
 }
 
 #hero .t2 {
@@ -45,12 +51,13 @@
 
 .word {
   position: absolute;
-  left: calc(var(--cross) - 10vw);
+  left: calc(var(--cross) - .04em);
   right: var(--gutR);
-  bottom: calc(6vh + .02em);
+  bottom: calc(100% - var(--lineY) + 12px + .2em); /* the p's tail stays clear of the line */
+  margin: 0;
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
+  justify-content: flex-start;
   font-weight: 800;
   letter-spacing: -.075em;
   line-height: .76;
@@ -80,4 +87,10 @@
   height: 1px;
   background: var(--line);
   opacity: .5
+}
+
+@include phone {
+  #hero {
+    --lineY: 22%
+  }
 }

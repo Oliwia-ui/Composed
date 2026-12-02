@@ -18,11 +18,13 @@ if (document.documentElement.classList.contains('noblend')) {
 /* ---------- build the type ---------- */
 const wordEl = $('#word');
 const L = letters(wordEl, 'composed');
-const fit = () => { // "composed" fills the width, whatever the screen
+const fit = () => { // "composed" fills the width above the line, as big as the room under the header allows
   const w = wordEl.clientWidth;
   wordEl.style.fontSize = '100px';
   const nat = [...wordEl.children].reduce((a, s) => a + s.getBoundingClientRect().width, 0);
-  const fs = Math.min(100 * w / nat * 0.985, innerHeight * 0.62);
+  const pin = wordEl.parentElement, line = $('#heroLine');
+  const room = line.getBoundingClientRect().top - pin.getBoundingClientRect().top - 12 - (innerWidth <= 720 ? 70 : 100); // clear of the header and the cube hint
+  const fs = Math.max(40, Math.min(100 * w / nat * 0.985, room / 0.98));
   wordEl.style.fontSize = fs + 'px';
   $('#hero').style.setProperty('--wordH', (fs * 0.76) + 'px');
 };

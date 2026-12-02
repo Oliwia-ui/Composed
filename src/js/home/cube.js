@@ -20,7 +20,7 @@ export function makeCube({ live, getLenis }) {
   const st = { rx: -16, ry: 28, vx: 0, vy: 0, x: 0, y: 0, s: 1 };
   let cmx = -1e5, cmy = -1e5, ctype = 'mouse';
   let mode = 'rest', front = 'home';
-  const restPos = () => innerWidth <= 720 ? [innerWidth * .5, innerHeight * .55] : [innerWidth * .7, innerHeight * .55];
+  const restPos = () => innerWidth <= 720 ? [innerWidth * .5, innerHeight * .58] : [innerWidth * .7, innerHeight * .64];
   [st.x, st.y] = restPos();
   addEventListener('resize', () => { if (mode === 'rest') [st.x, st.y] = restPos(); });
 
