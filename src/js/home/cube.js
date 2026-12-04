@@ -1,7 +1,7 @@
 // The background cube: the site's navigation.
 // Spin it by dragging anywhere, click a side and it zooms in until that side fills the screen,
 // then its page loads. Coming back, the cube zooms out of the side you left from.
-// Scroll down and it shrinks into the bottom-right corner; hover it there (or tap it) and it grows back to full size
+// Scroll down and it shrinks into the top-right corner, on the header line; hover it there (or tap it) and it grows back to full size
 // so you can use it, then it shrinks away again when you leave.
 import { gsap, ScrollTrigger } from '../lib/motion.js';
 import { RM } from '../lib/env.js';
@@ -24,14 +24,14 @@ export function makeCube({ live, getLenis }) {
   [st.x, st.y] = restPos();
   addEventListener('resize', () => { if (mode === 'rest') [st.x, st.y] = restPos(); });
 
-  /* ---------- the dock: small in the corner once you scroll ---------- */
+  /* ---------- the dock: small in the top-right corner once you scroll ---------- */
   // p: how far it has shrunk away (follows the scroll), o: how far it has grown back open (follows the pointer)
   const dk = { p: 0, o: 0, open: false, t: 0, leaving: false };
   const disp = { x: st.x, y: st.y, s: 1 }; // where the cube is actually drawn
   const phone = () => innerWidth <= 720;
-  const smallPx = () => phone() ? 54 : 68;
-  const dockPos = () => { const h = smallPx() * .78; return [innerWidth - 16 - h, innerHeight - (phone() ? 46 : 40) - h]; };
-  const openPos = () => { const b = bc.offsetWidth, m = phone() ? .62 : .78; return [Math.max(innerWidth / 2, innerWidth - b * m), Math.max(innerHeight / 2, innerHeight - b * m)]; };
+  const smallPx = () => phone() ? 40 : 46;
+  const dockPos = () => { const h = smallPx() * .72; return [innerWidth - (phone() ? 12 : 18) - h, 10 + h]; };
+  const openPos = () => { const b = bc.offsetWidth, m = phone() ? .62 : .78; return [Math.max(innerWidth / 2, innerWidth - b * m), Math.min(innerHeight / 2, b * m)]; };
   // the cube only starts shrinking once the hero is done (the word fully there and held), i.e. at the end of its pinned scroll
   const heroEnd = () => { const t = ScrollTrigger.getAll().find(t => t.pin && t.trigger && t.trigger.id === 'hero'); return t ? t.end : innerHeight * .08; };
   const dockGoal = () => Math.min(1, Math.max(0, (scrollY - heroEnd()) / (innerHeight * .5)));

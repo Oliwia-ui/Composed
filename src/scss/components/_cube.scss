@@ -270,12 +270,12 @@ html:not(:has(.case.on, .bpage.on)) body {
   -webkit-tap-highlight-color: transparent
 }
 
-/* scrolled down: the cube waits small in the bottom-right corner and grows back when you hover or tap it */
+/* scrolled down: the cube waits small in the top-right corner and grows back when you hover or tap it */
 .bhint {
   transition: color .6s, opacity .4s
 }
 
-html.docked:not(.cubeopen) .bhint {
+html.docked .bhint {
   opacity: 0
 }
 
