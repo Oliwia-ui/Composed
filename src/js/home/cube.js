@@ -29,7 +29,7 @@ export function makeCube({ live, getLenis }) {
   const dk = { p: 0, o: 0, open: false, t: 0, leaving: false };
   const disp = { x: st.x, y: st.y, s: 1 }; // where the cube is actually drawn
   const phone = () => innerWidth <= 720;
-  const smallPx = () => phone() ? 40 : 46;
+  const smallPx = () => phone() ? 50 : 60;
   const dockPos = () => { const h = smallPx() * .72; return [innerWidth - (phone() ? 12 : 18) - h, 10 + h]; };
   const openPos = () => { const b = bc.offsetWidth, m = phone() ? .62 : .78; return [Math.max(innerWidth / 2, innerWidth - b * m), Math.min(innerHeight / 2, b * m)]; };
   // the cube only starts shrinking once the hero is done (the word fully there and held), i.e. at the end of its pinned scroll
