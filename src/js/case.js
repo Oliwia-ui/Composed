@@ -7,6 +7,7 @@ import { gsap, smoothScroll, arrivedWithTransition, markTransition } from './lib
 import { backLink } from './lib/back.js';
 import { breathe, lingoDemo } from './pages/case-demos.js';
 import { protoButtons } from './lib/proto.js';
+import { screenStrips } from './lib/strips.js';
 
 const cs = $('#case');
 matchCanvas(cs);
@@ -20,6 +21,7 @@ startTypeplay();
 breathe(cs);
 lingoDemo(cs);
 protoButtons();
+screenStrips();
 markTransition(cs.querySelectorAll('.cnext'));
 
 if (!RM) {

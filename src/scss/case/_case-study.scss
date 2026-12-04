@@ -783,3 +783,49 @@
     width: 28vw
   }
 }
+
+/* sideways strips: grab to drag, arrows underneath */
+.phones {
+  cursor: grab;
+  scrollbar-width: thin
+}
+
+.phones.dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none
+}
+
+.phones img {
+  -webkit-user-drag: none
+}
+
+.strip-nav {
+  display: flex;
+  gap: 10px;
+  margin: 6px 0 2vh
+}
+
+.strip-nav button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+  font: 500 18px/1 var(--mono);
+  cursor: pointer;
+  transition: background .25s, color .25s, opacity .25s
+}
+
+.strip-nav button:hover:not(:disabled),
+.strip-nav button:focus-visible {
+  background: var(--strong);
+  border-color: var(--strong);
+  color: var(--onstrong)
+}
+
+.strip-nav button:disabled {
+  opacity: .25;
+  cursor: default
+}
