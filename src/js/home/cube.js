@@ -48,11 +48,11 @@ export function makeCube({ live, getLenis }) {
     otw && otw.kill();
     if (RM) { dk.o = v ? 1 : 0; return; }
     otw = v
-      ? gsap.to(dk, { o: 1, duration: .5, ease: 'back.out(1.3)' })
+      ? gsap.to(dk, { o: 1, duration: .85, ease: 'back.out(1.25)' })
       : gsap.timeline()
         .add(() => { st.vx = st.vy = 0; })
-        .to(dk, { o: 0, duration: .65, ease: 'expo.inOut' }, 0)
-        .to(st, { ry: Math.round((st.ry + 90) / 90) * 90 + 28, rx: -16, duration: .65, ease: 'expo.inOut' }, 0);
+        .to(dk, { o: 0, duration: 1.1, ease: 'expo.inOut' }, 0)
+        .to(st, { ry: Math.round((st.ry + 90) / 90) * 90 + 28, rx: -16, duration: 1.1, ease: 'expo.inOut' }, 0);
   };
   const closeSoon = () => { clearTimeout(dk.t); dk.t = setTimeout(() => setOpen(false), CLOSE_AFTER); };
   // keyboard: tabbing onto a side opens the small cube
