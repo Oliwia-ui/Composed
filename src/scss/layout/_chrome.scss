@@ -12,6 +12,8 @@
   letter-spacing: -.04em;
   font-size: 15px;
   color: var(--ink);
+  /* a band of page colour so content doesn't run through the name and links */
+  background: linear-gradient(var(--bgc) 72%, transparent);
   pointer-events: none
 }
 

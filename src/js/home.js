@@ -41,7 +41,8 @@ const Es = [...deeper.querySelectorAll('.e')];
 document.querySelectorAll('.ghost').forEach(wordify);
 ['#say', '#help', '#quiet', '#over', '#swap', '#about .row'].forEach(q => document.querySelectorAll(q).forEach(typeify));
 // only a few pieces of type are restless; the rest stays still so these stand out
-[wordEl, $('#about .row'), $('#swap')].forEach(el => el && (el.dataset.ty = ''));
+// "composed" stays steady: it's the brand word
+[$('#about .row'), $('#swap')].forEach(el => el && (el.dataset.ty = ''));
 startTypeplay();
 
 markTransition(document.querySelectorAll('.wlist a'));

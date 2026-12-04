@@ -254,3 +254,27 @@
     max-width: 52ch;
   }
 }
+
+/* a band of page colour behind the back link and page number, so content doesn't run through them */
+.bpage::before,
+.case::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: calc(54px + env(safe-area-inset-top, 0px));
+  z-index: 1;
+  pointer-events: none
+}
+
+.bpage::before {
+  background: linear-gradient(var(--pbg, #fafaf9) 70%, transparent)
+}
+
+.case::before {
+  background: linear-gradient(var(--paper) 70%, transparent)
+}
+
+.case .cnum,
+.bpage .pnum {
+  z-index: 2
+}

@@ -45,11 +45,12 @@
     <aside><p class="lab">02 · how it's built</p><p class="hn">I like seeing the whole system, not just the screen. Especially when something breaks and I need to find out where.</p></aside>
     <div>
       <h3>Four parts. One working game.</h3>
+      <p>I built the frontend and the backend, and the connection to the Jamendo API that brings in the music.</p>
       <div class="arch">
-        <div class="mine"><em>01 · browser · my code</em><b>Browser</b><span>The player searches for music, listens to previews and plays the game.</span></div>
-        <div class="mine"><em>02 · frontend · my code</em><b>React + Vite</b><span>The interface, search experience, music player and game interactions.</span></div>
-        <div class="mine"><em>03 · backend · my code</em><b>Node + Express</b><span>Communicates with the music API, filters songs, handles the game logic and sends the relevant data back.</span></div>
-        <div class="mine"><em>04 · music · my code</em><b>Jamendo API</b><span>Provides the music and available previews and lyrics.</span></div>
+        <div><em>01 · browser</em><b>Browser</b><span>The player searches for music, listens to previews and plays the game.</span></div>
+        <div><em>02 · frontend</em><b>React + Vite</b><span>The interface, search experience, music player and game interactions.</span></div>
+        <div><em>03 · backend</em><b>Node + Express</b><span>Communicates with the music API, filters songs, handles the game logic and sends the relevant data back.</span></div>
+        <div><em>04 · music</em><b>Jamendo API</b><span>Provides the music and available previews and lyrics.</span></div>
       </div>
       <p class="arch-db">Behind the scenes: Supabase · database connected to the backend.</p>
     </div>
@@ -74,27 +75,31 @@
 <span class="k">const</span> learnable = words.filter(w =&gt; w.length &gt; <span class="s">3</span>);
 <span class="k">const</span> chosen = learnable[random(learnable.length)];
 
-<span class="c">// wrong answers come from the same song</span>
-<span class="k">const</span> options = [...wrongs, chosen].sort(() =&gt; Math.random() - <span class="s">0.5</span>);</pre>
-      <p class="src">a simplified piece of the actual game logic.</p>
+<span class="c">// wrong answers come from the same song, then a fair shuffle (Fisher–Yates)</span>
+<span class="k">const</span> options = [...wrongs, chosen];
+<span class="k">for</span> (<span class="k">let</span> i = options.length - <span class="s">1</span>; i &gt; <span class="s">0</span>; i--) {
+  <span class="k">const</span> j = random(i + <span class="s">1</span>);
+  [options[i], options[j]] = [options[j], options[i]];
+}</pre>
+      <p class="src">a simplified version of the game logic.</p>
     </div>
   </section>
 
   <section class="cs">
     <aside><p class="lab">04 · leading the team</p><p class="hn">I wrote most of the code myself. Leading also meant making sure the whole thing worked together.</p></aside>
     <div>
-      <h3>Four people. Different tasks. One project.</h3>
+      <h3>Leading the code.</h3>
       <p>Spotify-Lingo was built by a team of four. One of my teammates created the design, while I took the lead on development.</p>
       <p>I wrote most of the code, on both sides: the interface in React as well as the backend, the game logic and the connection to the music API. I also oversaw the technical side and kept an eye on how everything connected.</p>
       <p>My teammates each took smaller parts. I checked what they made and stepped in when something needed fixing or explaining.</p>
       <p>A big part of my role was making sure we all understood how the data moved through the application. Because having four separate pieces of code isn't much use if they don't work together.</p>
-      <p class="big">Leading isn't about controlling every detail. It's about knowing when to <em>step in</em>, when to let people work and how to keep everyone moving in the same direction.</p>
+      <p>The hardest part was keeping four people's work connected, so every piece still fit with the others.</p>
     </div>
   </section>
 
   <section class="cs">
     <aside><p class="lab">05 · how it ended</p></aside>
-    <div><p>Passed, with positive feedback.</p>
+    <div>
       <p>One of the projects where I got to focus on something I genuinely enjoy: taking an idea and figuring out how to make it work behind the scenes.</p></div>
   </section>
 

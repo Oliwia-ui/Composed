@@ -55,13 +55,9 @@ export function scenes({ L, sayW, helpW, quietW, overW, Es }) {
   quietW.forEach((w, k) => dtl.to(w, { opacity: 1, duration: .02 }, .2 + k * .12));
 
   /* 6. contact: resurface, chaos → structure */
-  gsap.set(overW, { opacity: 0 }); gsap.set('#why', { opacity: 0 });
+  gsap.set(overW, { opacity: 0 });
   const ctl = gsap.timeline({ scrollTrigger: { trigger: '#contact', start: 'top 65%', end: 'top 5%', scrub: true } });
   overW.forEach((w, k) => ctl.to(w, { opacity: 1, duration: .02 }, k * .1));
-  let shown = false;
-  ScrollTrigger.create({ trigger: '#contact .foot', start: 'top 92%',
-    onEnter: () => { if (!shown) { shown = true; gsap.to('#why', { opacity: 1, duration: .6, delay: .7 }); } },
-    onLeaveBack: () => { shown = false; gsap.to('#why', { opacity: 0, duration: .3 }); } });
 }
 
 function vision(HOLD) {
