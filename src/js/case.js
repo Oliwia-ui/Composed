@@ -6,6 +6,7 @@ import { startTypeplay } from './lib/typeplay.js';
 import { gsap, smoothScroll, arrivedWithTransition, markTransition } from './lib/motion.js';
 import { backLink } from './lib/back.js';
 import { breathe, lingoDemo } from './pages/case-demos.js';
+import { protoButtons } from './lib/proto.js';
 
 const cs = $('#case');
 matchCanvas(cs);
@@ -18,6 +19,7 @@ title.dataset.ty = '';
 startTypeplay();
 breathe(cs);
 lingoDemo(cs);
+protoButtons();
 markTransition(cs.querySelectorAll('.cnext'));
 
 if (!RM) {
