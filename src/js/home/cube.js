@@ -174,6 +174,8 @@ export function makeCube({ live, getLenis }) {
       disp.x = rx0 + (cx - rx0) * dk.p; disp.y = ry0 + (cy - ry0) * dk.p; disp.s = 1 + (cs - 1) * dk.p;
     } else { disp.x = st.x; disp.y = st.y; disp.s = st.s; }
     document.documentElement.classList.toggle('docked', mode === 'rest' && docked());
+    // once it has settled in the corner it sits on top of everything, so the opened cube covers the page instead of hiding under it
+    document.documentElement.classList.toggle('cubetop', mode === 'rest' && dk.p > .95);
     // the big cube steps aside while the big sentence composes (the small one stays in its corner)
     const vr = visEl.getBoundingClientRect();
     const away = mode === 'rest' && !docked() && vr.top < innerHeight * .5 && vr.bottom > innerHeight * .5;

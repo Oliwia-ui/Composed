@@ -287,3 +287,8 @@ html.docked .bhint {
 html.noblend.past.docked .bg3d:not(.away) {
   opacity: 1
 }
+
+/* docked in the corner (and when it opens from there) the cube is drawn above the page and the header */
+html.cubetop .bg3d {
+  z-index: 60
+}
