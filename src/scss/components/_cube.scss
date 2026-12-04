@@ -319,3 +319,41 @@ html.cubezoom .bhint {
   opacity: 0;
   transition: opacity .45s ease
 }
+
+/* the unfold: flat copies of the cube's sides that fly apart (or fold back in) over the page */
+.unfold {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  perspective: 1600px
+}
+
+.unfold canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%
+}
+
+.uf-tile {
+  position: absolute;
+  transform-style: preserve-3d;
+  will-change: transform, opacity
+}
+
+.uf-tile.main {
+  z-index: 2
+}
+
+.uf-tile .bface {
+  transform: none !important;
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  cursor: default;
+  outline-width: 1px
+}
+
+html.unfolding .bg3d {
+  visibility: hidden
+}

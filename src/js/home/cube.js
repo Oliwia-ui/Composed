@@ -5,6 +5,7 @@
 // so you can use it, then it shrinks away again when you leave.
 import { gsap, ScrollTrigger } from '../lib/motion.js';
 import { RM } from '../lib/env.js';
+import { unfoldOut, foldIn } from './unfold.js';
 
 const PAGES = { about: 'about.html', work: 'work.html', process: 'process.html', play: 'playground.html', hello: 'contact.html' };
 const ANG = { home: [0, 0], about: [0, -90], work: [0, -180], process: [0, 90], play: [-90, 0], hello: [90, 0] };
@@ -136,6 +137,12 @@ export function makeCube({ live, getLenis, intro = false }) {
   }
   function spinTo(k) { const t = target(k); st.vx = st.vy = 0; gsap.to(st, { rx: t.rx, ry: t.ry, duration: 1, ease: 'power3.inOut' }); }
 
+  // how big the cube is drawn when its front side is used for the unfold, and how big that side looks on screen
+  function flatSize() {
+    const b = bc.offsetWidth, s = Math.min(innerWidth, innerHeight) * .44 / b, z = b / 2 * s;
+    return { s, size: b * s * 1800 / (1800 - z) };
+  }
+
   function go(k) {
     if (mode !== 'rest') return;
     if (k === 'home') { const l = getLenis(); l ? l.scrollTo(0, { duration: 1.8 }) : scrollTo({ top: 0, behavior: 'smooth' }); spinTo(k); return; }
@@ -144,27 +151,27 @@ export function makeCube({ live, getLenis, intro = false }) {
     st.ry += scrollRot(); Object.assign(st, disp); mode = 'zoom'; st.vx = st.vy = 0; getLenis() && getLenis().stop();
     document.documentElement.classList.add('cubezoom'); // the cube goes in front of the page while it zooms
     clearTimeout(dk.t);
-    const t = target(k, true);
-    gsap.timeline({ onComplete: () => { location.href = PAGES[k]; } })
-      .to(st, { rx: t.rx, ry: t.ry, duration: .9, ease: 'power3.inOut' })
-      .to(st, { x: innerWidth / 2, y: innerHeight / 2, duration: .9, ease: 'power3.inOut' }, 0)
-      .to(st, { s: Math.max(1.6, disp.s * 2), duration: .75, ease: 'power2.inOut' }, 0)
-      .to(st, { s: cover(), duration: .7, ease: 'power3.in' }, .75);
+    // turn the picked side to face you in the middle of the screen, then the cube unfolds into the page
+    const t = target(k, true), ki = FACES.findIndex(f => f.dataset.p === k), m = flatSize();
+    gsap.timeline({ onComplete: () => unfoldOut({ faces: FACES, k: ki, size: m.size, onDone: () => { location.href = PAGES[k]; } }) })
+      .to(st, { rx: t.rx, ry: t.ry, x: innerWidth / 2, y: innerHeight / 2, s: m.s, duration: .85, ease: 'power3.inOut' });
   }
 
   // back on the home page: start inside the side you left from and zoom back out to the cube
   function returnFrom(k) {
     if (!ANG[k] || RM) { mode = 'rest'; st.s = 1; [st.x, st.y] = restPos(); dk.p = dockGoal(); return; }
-    const t = target(k, true);
-    Object.assign(st, { rx: t.rx, ry: t.ry, x: innerWidth / 2, y: innerHeight / 2, s: cover(), vx: 0, vy: 0 });
+    const t = target(k, true), ki = FACES.findIndex(f => f.dataset.p === k), m = flatSize();
+    Object.assign(st, { rx: t.rx, ry: t.ry, x: innerWidth / 2, y: innerHeight / 2, s: m.s, vx: 0, vy: 0 });
     mode = 'zoom';
     document.documentElement.classList.add('cubezoom');
-    const [x0, y0] = restPos();
     dk.p = 0; setOpen(false);
-    gsap.timeline({ onComplete: () => { st.ry -= scrollRot(); [st.x, st.y] = restPos(); st.s = 1; mode = 'rest'; document.documentElement.classList.remove('cubezoom'); getLenis() && getLenis().start(); } })
-      .to(st, { s: 1, duration: .9, ease: 'expo.out' }, .05)
-      .to(st, { x: x0, y: y0, duration: 1, ease: 'power3.inOut' }, .15)
-      .to(st, { rx: st.rx - 16, ry: st.ry + 28, duration: 1.1, ease: 'power3.out' }, .2);
+    // the page shrinks back into its side and the other sides fold in; then the real cube takes over and goes home
+    foldIn({ faces: FACES, k: ki, size: m.size, onDone: () => {
+      const [x0, y0] = restPos();
+      gsap.timeline({ onComplete: () => { st.ry -= scrollRot(); [st.x, st.y] = restPos(); st.s = 1; mode = 'rest'; document.documentElement.classList.remove('cubezoom'); getLenis() && getLenis().start(); } })
+        .to(st, { s: 1, x: x0, y: y0, duration: 1, ease: 'power3.inOut' }, 0)
+        .to(st, { rx: st.rx - 16, ry: st.ry + 28, duration: 1.1, ease: 'power3.out' }, 0);
+    } });
   }
   /* ---------- first visit: six flat squares fold into the cube, then the page appears ---------- */
   function playIntro() {
