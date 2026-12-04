@@ -4,6 +4,9 @@ import { gsap } from './motion.js';
 import { RM } from './env.js';
 
 export function caseCarousel() {
+  // the focus ring on the front screen is only for people using the keyboard, not after a mouse click
+  addEventListener('keydown', e => { if (e.key === 'Tab' || e.key.startsWith('Arrow')) document.documentElement.classList.add('kbd'); });
+  addEventListener('pointerdown', () => document.documentElement.classList.remove('kbd'));
   document.querySelectorAll('.cs-stage').forEach(stage => {
     const items = [...stage.querySelectorAll('.cs-item')], n = items.length;
     const root = stage.closest('.chero'), count = root.querySelector('.cs-count');

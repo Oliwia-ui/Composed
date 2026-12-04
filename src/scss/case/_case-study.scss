@@ -742,7 +742,7 @@
   color: var(--onstrong)
 }
 
-.cs-stage:focus-visible .cs-item.on img {
+html.kbd .cs-stage:focus-visible .cs-item.on img {
   outline: 3px solid var(--strong);
   outline-offset: 4px
 }
