@@ -8,6 +8,7 @@ import { backLink } from './lib/back.js';
 import { breathe, lingoDemo } from './pages/case-demos.js';
 import { protoButtons } from './lib/proto.js';
 import { screenStrips } from './lib/strips.js';
+import { caseCarousel } from './lib/carousel.js';
 
 const cs = $('#case');
 matchCanvas(cs);
@@ -22,6 +23,7 @@ breathe(cs);
 lingoDemo(cs);
 protoButtons();
 screenStrips();
+caseCarousel();
 markTransition(cs.querySelectorAll('.cnext'));
 
 if (!RM) {
