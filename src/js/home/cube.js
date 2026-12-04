@@ -154,7 +154,7 @@ export function makeCube({ live, getLenis, intro = false }) {
     // turn the picked side to face you in the middle of the screen, then the cube unfolds into the page
     const t = target(k, true), ki = FACES.findIndex(f => f.dataset.p === k), m = flatSize();
     gsap.timeline({ onComplete: () => unfoldOut({ faces: FACES, k: ki, size: m.size, onDone: () => { location.href = PAGES[k]; } }) })
-      .to(st, { rx: t.rx, ry: t.ry, x: innerWidth / 2, y: innerHeight / 2, s: m.s, duration: .85, ease: 'power3.inOut' });
+      .to(st, { rx: t.rx, ry: t.ry, x: innerWidth / 2, y: innerHeight / 2, s: m.s, duration: .75, ease: 'power3.inOut' });
   }
 
   // back on the home page: start inside the side you left from and zoom back out to the cube
