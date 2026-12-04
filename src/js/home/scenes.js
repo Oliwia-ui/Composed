@@ -20,26 +20,32 @@ export function scenes({ L, sayW, helpW, quietW, overW, Es }) {
     depthEl.textContent = (p > .98 ? 0 : d).toFixed(1) + ' m';
   } });
 
-  /* 1. hero: the timeline runs 0 → 1 over the pinned scroll.
-     nothing until 20%, then the letters surface one by one until the word is whole at 80%; the last 20% just holds it */
+  // every pinned section gets this much extra scroll at the end, so it rests a moment before the next one comes in
+  const HOLD = 1.35;
+  const pad = tl => tl.to({}, { duration: HOLD - 1 }, 1);
+
+  /* 1. hero: the timeline runs 0 → 1 over the first part of the pinned scroll.
+     nothing until 20%, then the letters surface one by one until the word is whole at 80%; the last 20% just holds it, and then the HOLD pause */
   const order = shuffle(L.map((_, i) => i));
-  const htl = gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=180%', pin: '#hero .pin', scrub: true } });
+  const htl = gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: `+=${180 * HOLD}%`, pin: '#hero .pin', scrub: true } });
   order.forEach((i, k) => htl.to(L[i], { opacity: 1, duration: .02 }, .2 + k * (.58 / (L.length - 1))));
   htl.to('#hero .ghostblock', { yPercent: -18, filter: 'blur(4px)', duration: 1 }, 0)
     .to('#t2', { opacity: 0, duration: .1 }, .7);
+  pad(htl);
 
   /* 2. about */
   gsap.set(sayW, { opacity: 0 });
-  const atl = gsap.timeline({ scrollTrigger: { trigger: '#about', start: 'top top', end: '+=170%', pin: '#about .pin', scrub: true,
-    onUpdate: s => { const n = Math.round(gsap.utils.mapRange(.45, .95, 0, Es.length, s.progress)); Es.forEach((e, i) => e.classList.toggle('on', i < n)); } } });
+  const atl = gsap.timeline({ scrollTrigger: { trigger: '#about', start: 'top top', end: `+=${170 * HOLD}%`, pin: '#about .pin', scrub: true,
+    onUpdate: s => { const n = Math.round(gsap.utils.mapRange(.45, .95, 0, Es.length, Math.min(1, s.progress * HOLD))); Es.forEach((e, i) => e.classList.toggle('on', i < n)); } } });
   atl.from('#about .hline.a', { scaleX: 0, duration: .2 }, 0)
     .from('#about .list div', { xPercent: -8, opacity: 0, stagger: .04, duration: .15 }, 0);
   sayW.forEach((w, k) => atl.to(w, { opacity: 1, duration: .02 }, .12 + k * .06));
   atl.from('#about .hline.b', { scaleX: 0, duration: .3 }, .4)
     .to('#about .list', { yPercent: -10, duration: 1 }, 0);
+  pad(atl);
 
   /* 3. vision: loud thoughts compose into one sentence */
-  vision();
+  vision(HOLD);
 
   /* 4. work */
   gsap.set(helpW, { opacity: 0 });
@@ -64,7 +70,7 @@ export function scenes({ L, sayW, helpW, quietW, overW, Es }) {
     onLeaveBack: () => { shown = false; gsap.to('#why', { opacity: 0, duration: .3 }); } });
 }
 
-function vision() {
+function vision(HOLD) {
   const sent = $('#vsent'), noise = $('#vnoise');
   const parts = []; // split the sentence into words, keeping the blue key phrase
   [...sent.childNodes].forEach(n => {
@@ -89,6 +95,6 @@ function vision() {
     nz.forEach(n => { n.e.style.opacity = (1 - f).toFixed(3); n.e.style.transform = `translate(${n.dx * f}px,${n.dy * f}px) rotate(${n.r * (1 - f * .5)}deg)`; n.e.style.filter = `blur(${(f * 6).toFixed(1)}px)`; });
   }
   frame(0);
-  ScrollTrigger.create({ trigger: '#vision', start: 'top top', end: '+=160%', pin: '#vision .pin', scrub: true, onUpdate: s => frame(s.progress) });
+  ScrollTrigger.create({ trigger: '#vision', start: 'top top', end: `+=${160 * HOLD}%`, pin: '#vision .pin', scrub: true, onUpdate: s => frame(Math.min(1, s.progress * HOLD)) });
   gsap.utils.toArray('.beliefs li').forEach(li => gsap.from(li.children, { y: 60, opacity: 0, duration: 1.1, stagger: .08, ease: 'expo.out', clearProps: 'all', scrollTrigger: { trigger: li, start: 'top 82%' } }));
 }
