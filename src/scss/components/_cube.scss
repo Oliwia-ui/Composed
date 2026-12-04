@@ -292,3 +292,16 @@ html.noblend.past.docked .bg3d:not(.away) {
 html.cubetop .bg3d {
   z-index: 60
 }
+
+/* first visit: only the cube is there while it assembles, then the page fades in around it */
+html.loading main,
+html.loading .hdr,
+html.loading .bhint {
+  opacity: 0;
+  pointer-events: none
+}
+
+main,
+.hdr {
+  transition: opacity .9s cubic-bezier(.2, .7, .1, 1)
+}

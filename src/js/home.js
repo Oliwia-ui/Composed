@@ -51,9 +51,10 @@ if (RM) {
   makeCube({ live: false, getLenis });
 } else {
   smoothScroll();
-  heroIntro({ L });
+  // first visit of the session: the cube assembles from six squares before the page shows
+  const { introLen } = makeCube({ live: true, getLenis, intro: true });
+  heroIntro({ L, delay: introLen ? introLen - .2 : .2 });
   scenes({ L, sayW, helpW, quietW, overW, Es });
-  makeCube({ live: true, getLenis });
   startSnow();
   addEventListener('resize', () => { fit(); ScrollTrigger.refresh(); });
   document.fonts && document.fonts.ready.then(() => { fit(); ScrollTrigger.refresh(); });

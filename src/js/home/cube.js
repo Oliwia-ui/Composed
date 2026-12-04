@@ -10,10 +10,11 @@ const PAGES = { about: 'about.html', work: 'work.html', process: 'process.html',
 const ANG = { home: [0, 0], about: [0, -90], work: [0, -180], process: [0, 90], play: [-90, 0], hello: [90, 0] };
 const NORM = { home: [0, 0, 1], about: [1, 0, 0], work: [0, 0, -1], process: [-1, 0, 0], play: [0, -1, 0], hello: [0, 1, 0] };
 const FROM_KEY = 'composed:from';
+const INTRO_KEY = 'composed:intro';
 // drag anywhere that isn't something else you can use
 const NOPE = 'a,button:not(.bface),input,textarea,.hdr';
 
-export function makeCube({ live, getLenis }) {
+export function makeCube({ live, getLenis, intro = false }) {
   const wrap = document.getElementById('bg3d'), bc = document.getElementById('bcube'), faceLbl = document.getElementById('bface');
   const visEl = document.getElementById('vision');
   const FACES = [...bc.querySelectorAll('.bface')];
@@ -158,8 +159,45 @@ export function makeCube({ live, getLenis }) {
       .to(st, { x: x0, y: y0, duration: 1, ease: 'power3.inOut' }, .15)
       .to(st, { rx: st.rx - 16, ry: st.ry + 28, duration: 1.1, ease: 'power3.out' }, .2);
   }
+  /* ---------- first visit: six flat squares fold into the cube, then the page appears ---------- */
+  function playIntro() {
+    const html = document.documentElement;
+    html.classList.add('loading');
+    getLenis() && getLenis().stop();
+    const b = bc.offsetWidth, h = b / 2, g = b * .14;
+    const s0 = Math.min(.42, innerWidth * .84 / (3 * b + 2 * g));
+    Object.assign(st, { x: innerWidth / 2, y: innerHeight / 2, s: s0, rx: 0, ry: 0, vx: 0, vy: 0 });
+    mode = 'intro';
+    // each side: where it lies in the 3 × 2 grid of squares, and how it turns to become its side of the cube
+    const TURN = [['rotateY', 0], ['rotateY', 90], ['rotateY', 180], ['rotateY', -90], ['rotateX', 90], ['rotateX', -90]];
+    const fs = FACES.map((F, i) => ({ F, gx: (i % 3 - 1) * (b + g), gy: ((i / 3 | 0) - .5) * (b + g), t: TURN[i], pop: 0, k: 0 }));
+    const draw = () => fs.forEach(f => {
+      f.F.style.transform = `translate3d(${f.gx * (1 - f.k)}px,${f.gy * (1 - f.k)}px,0) ${f.t[0]}(${f.t[1] * f.k}deg) translateZ(${h * f.k}px) scale(${.4 + .6 * f.pop})`;
+      f.F.style.opacity = Math.min(1, f.pop * 1.5);
+    });
+    draw();
+    const [x1, y1] = restPos();
+    gsap.timeline({ delay: .15, onUpdate: draw, onComplete: () => {
+      fs.forEach(f => { f.F.style.transform = ''; f.F.style.opacity = ''; });
+      st.ry = 28; [st.x, st.y] = restPos(); st.s = 1; mode = 'rest';
+      getLenis() && getLenis().start();
+    } })
+      .to(fs, { pop: 1, duration: .55, ease: 'back.out(1.7)', stagger: .07 })
+      .addLabel('fold', '+=.2')
+      .to(fs, { k: 1, duration: 1.05, ease: 'expo.inOut', stagger: .045 }, 'fold')
+      .to(st, { rx: -16, ry: 28 - 360, s: Math.max(s0, .62), duration: 1.25, ease: 'expo.inOut' }, 'fold')
+      .addLabel('place', '-=.2')
+      .to(st, { x: x1, y: y1, s: 1, duration: .95, ease: 'expo.inOut' }, 'place')
+      .add(() => html.classList.remove('loading'), 'place+=.35');
+    try { sessionStorage.setItem(INTRO_KEY, '1'); } catch (e) { /* private mode: play it again next time */ }
+    return 2.8; // seconds until the page is showing
+  }
+
   const back = sessionStorage.getItem(FROM_KEY);
   if (back) { sessionStorage.removeItem(FROM_KEY); returnFrom(back); }
+  let introLen = 0;
+  if (!back && intro && !RM && !sessionStorage.getItem(INTRO_KEY) && !location.hash) introLen = playIntro();
+  else document.documentElement.classList.remove('loading');
   // the browser's back button can restore this page exactly as we left it: zoomed into a side
   addEventListener('pageshow', e => {
     if (!e.persisted) return;
@@ -211,4 +249,5 @@ export function makeCube({ live, getLenis }) {
       F._inv.style.clipPath = F._r < .5 ? 'circle(0px at 50% 50%)' : `circle(${F._r.toFixed(1)}px at ${F._tx.toFixed(1)}px ${F._ty.toFixed(1)}px)`;
     });
   })();
+  return { introLen };
 }

@@ -2,12 +2,12 @@
 import { gsap, ScrollTrigger } from '../lib/motion.js';
 import { $, shuffle } from '../lib/env.js';
 
-export function heroIntro({ L }) {
+export function heroIntro({ L, delay = .2 }) {
   gsap.set(L, { opacity: 0 });
   gsap.set('#t1', { clipPath: 'inset(0 100% 0 0)' });
   gsap.set('#heroLine', { scaleX: 0 });
   // intro so the first frame isn't empty
-  gsap.timeline({ delay: .2 })
+  gsap.timeline({ delay })
     .to('#heroLine', { scaleX: 1, duration: 1, ease: 'expo.inOut' })
     .to('#t1', { clipPath: 'inset(0 0% 0 0)', duration: .9, ease: 'steps(18)' }, '-=.3');
 }

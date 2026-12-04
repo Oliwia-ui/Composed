@@ -13,6 +13,13 @@
   // Safari can't blend the type over the cube reliably: flag it before the first paint
   (function () { var u = navigator.userAgent, ios = /iP(hone|ad|od)/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1), saf = /Safari/.test(u) && !/Chrome|Chromium|Edg|OPR|Android/.test(u);
     if (ios || saf) document.documentElement.classList.add('noblend'); })();
+  // first visit this session: hide the page before it paints, so only the cube assembling is seen (the script lifts this; 6 s is a safety net)
+  (function () { try {
+    var ss = sessionStorage, rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!rm && !location.hash && !ss.getItem('composed:intro') && !ss.getItem('composed:from')) {
+      var h = document.documentElement; h.classList.add('loading');
+      setTimeout(function () { h.classList.remove('loading'); }, 6000);
+    } } catch (e) {} })();
 </script>
 </head>
 <body>
