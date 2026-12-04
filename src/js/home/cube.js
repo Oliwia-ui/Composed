@@ -37,6 +37,7 @@ export function makeCube({ live, getLenis, intro = false }) {
   const heroEnd = () => { const t = ScrollTrigger.getAll().find(t => t.pin && t.trigger && t.trigger.id === 'hero'); return t ? t.end : innerHeight * .08; };
   const dockGoal = () => Math.min(1, Math.max(0, (scrollY - heroEnd()) / (innerHeight * .5)));
   const docked = () => dk.p > .5;
+  const kbdFocus = () => { const ae = document.activeElement; return !!ae && bc.contains(ae) && ae.matches(':focus-visible'); };
   const near = (k = 1) => Math.hypot(cmx - disp.x, cmy - disp.y) < bc.offsetWidth * disp.s * .82 * k + 14;
   // opening: it grows out of the corner with a little overshoot; closing: it waits a moment after you leave,
   // then folds back with a quarter turn and settles small in the corner
@@ -59,6 +60,8 @@ export function makeCube({ live, getLenis, intro = false }) {
   // keyboard: tabbing onto a side opens the small cube
   bc.addEventListener('focusin', () => docked() && setOpen(true));
   bc.addEventListener('focusout', () => docked() && closeSoon());
+  // after playing with the mouse, let go of the side's focus so the cube can close again
+  addEventListener('pointerup', () => { const ae = document.activeElement; if (ae && bc.contains(ae) && !ae.matches(':focus-visible')) ae.blur(); });
   const scrollRot = () => live ? scrollY * .045 : 0;
   const rad = d => d * Math.PI / 180;
   const cover = () => Math.max(innerWidth, innerHeight) / bc.offsetWidth * 1.9;
@@ -222,7 +225,8 @@ export function makeCube({ live, getLenis, intro = false }) {
       const k = RM ? 1 : .12;
       dk.p += (dockGoal() - dk.p) * k;
       if (!docked()) { if (dk.open) setOpen(false); }
-      else if (dk.open && !down && ctype !== 'touch' && !bc.contains(document.activeElement)) {
+      // a side keeps the cube open only while it has keyboard focus; after a mouse drag or click it can close as usual
+      else if (dk.open && !down && ctype !== 'touch' && !kbdFocus()) {
         const [ddx, ddy] = dockPos(), onCorner = Math.hypot(cmx - ddx, cmy - ddy) < smallPx();
         if (near() || onCorner) { clearTimeout(dk.t); dk.leaving = false; } else if (!dk.leaving) { dk.leaving = true; closeSoon(); }
       }
