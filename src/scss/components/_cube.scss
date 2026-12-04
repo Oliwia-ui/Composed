@@ -305,3 +305,17 @@ main,
 .hdr {
   transition: opacity .9s cubic-bezier(.2, .7, .1, 1)
 }
+
+/* while a side zooms open (or the cube zooms back out of one), it sits in front of everything:
+   the page text fades away behind it instead of showing through */
+html.cubezoom .bg3d {
+  z-index: 90 !important;
+  opacity: 1 !important
+}
+
+html.cubezoom main,
+html.cubezoom .hdr,
+html.cubezoom .bhint {
+  opacity: 0;
+  transition: opacity .45s ease
+}

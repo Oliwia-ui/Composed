@@ -139,11 +139,14 @@ export function makeCube({ live, getLenis, intro = false }) {
     sessionStorage.setItem(FROM_KEY, k);
     if (RM) { location.href = PAGES[k]; return; }
     st.ry += scrollRot(); Object.assign(st, disp); mode = 'zoom'; st.vx = st.vy = 0; getLenis() && getLenis().stop();
+    document.documentElement.classList.add('cubezoom'); // the cube goes in front of the page while it zooms
+    clearTimeout(dk.t);
     const t = target(k, true);
     gsap.timeline({ onComplete: () => { location.href = PAGES[k]; } })
-      .to(st, { rx: t.rx, ry: t.ry, duration: .8, ease: 'power3.inOut' })
-      .to(st, { x: innerWidth / 2, y: innerHeight / 2, duration: .8, ease: 'power3.inOut' }, 0)
-      .to(st, { s: cover(), duration: .75, ease: 'expo.in' });
+      .to(st, { rx: t.rx, ry: t.ry, duration: .9, ease: 'power3.inOut' })
+      .to(st, { x: innerWidth / 2, y: innerHeight / 2, duration: .9, ease: 'power3.inOut' }, 0)
+      .to(st, { s: Math.max(1.6, disp.s * 2), duration: .75, ease: 'power2.inOut' }, 0)
+      .to(st, { s: cover(), duration: .7, ease: 'power3.in' }, .75);
   }
 
   // back on the home page: start inside the side you left from and zoom back out to the cube
@@ -152,9 +155,10 @@ export function makeCube({ live, getLenis, intro = false }) {
     const t = target(k, true);
     Object.assign(st, { rx: t.rx, ry: t.ry, x: innerWidth / 2, y: innerHeight / 2, s: cover(), vx: 0, vy: 0 });
     mode = 'zoom';
+    document.documentElement.classList.add('cubezoom');
     const [x0, y0] = restPos();
     dk.p = 0; setOpen(false);
-    gsap.timeline({ onComplete: () => { st.ry -= scrollRot(); [st.x, st.y] = restPos(); st.s = 1; mode = 'rest'; getLenis() && getLenis().start(); } })
+    gsap.timeline({ onComplete: () => { st.ry -= scrollRot(); [st.x, st.y] = restPos(); st.s = 1; mode = 'rest'; document.documentElement.classList.remove('cubezoom'); getLenis() && getLenis().start(); } })
       .to(st, { s: 1, duration: .9, ease: 'expo.out' }, .05)
       .to(st, { x: x0, y: y0, duration: 1, ease: 'power3.inOut' }, .15)
       .to(st, { rx: st.rx - 16, ry: st.ry + 28, duration: 1.1, ease: 'power3.out' }, .2);
@@ -219,7 +223,8 @@ export function makeCube({ live, getLenis, intro = false }) {
       dk.p += (dockGoal() - dk.p) * k;
       if (!docked()) { if (dk.open) setOpen(false); }
       else if (dk.open && !down && ctype !== 'touch' && !bc.contains(document.activeElement)) {
-        if (near()) { clearTimeout(dk.t); dk.leaving = false; } else if (!dk.leaving) { dk.leaving = true; closeSoon(); }
+        const [ddx, ddy] = dockPos(), onCorner = Math.hypot(cmx - ddx, cmy - ddy) < smallPx();
+        if (near() || onCorner) { clearTimeout(dk.t); dk.leaving = false; } else if (!dk.leaving) { dk.leaving = true; closeSoon(); }
       }
       else if (!dk.open && dk.o < .35 && ctype !== 'touch' && near()) setOpen(true); // reopen only once it is back in the corner
       const [rx0, ry0] = restPos(), [dx, dy] = dockPos(), [ox, oy] = openPos(), sm = smallPx() / bc.offsetWidth;
