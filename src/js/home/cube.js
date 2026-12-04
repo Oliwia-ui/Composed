@@ -37,8 +37,24 @@ export function makeCube({ live, getLenis }) {
   const dockGoal = () => Math.min(1, Math.max(0, (scrollY - heroEnd()) / (innerHeight * .5)));
   const docked = () => dk.p > .5;
   const near = (k = 1) => Math.hypot(cmx - disp.x, cmy - disp.y) < bc.offsetWidth * disp.s * .82 * k + 14;
-  const setOpen = v => { clearTimeout(dk.t); dk.leaving = false; dk.open = v; document.documentElement.classList.toggle('cubeopen', v); };
-  const closeSoon = () => { clearTimeout(dk.t); dk.t = setTimeout(() => setOpen(false), 450); };
+  // opening: it grows out of the corner with a little overshoot; closing: it waits a moment after you leave,
+  // then folds back with a quarter turn and settles small in the corner
+  const CLOSE_AFTER = 2200;
+  let otw = null;
+  const setOpen = v => {
+    clearTimeout(dk.t); dk.leaving = false;
+    if (dk.open === v) return;
+    dk.open = v; document.documentElement.classList.toggle('cubeopen', v);
+    otw && otw.kill();
+    if (RM) { dk.o = v ? 1 : 0; return; }
+    otw = v
+      ? gsap.to(dk, { o: 1, duration: .85, ease: 'back.out(1.25)' })
+      : gsap.timeline()
+        .add(() => { st.vx = st.vy = 0; })
+        .to(dk, { o: 0, duration: 1.1, ease: 'expo.inOut' }, 0)
+        .to(st, { ry: Math.round((st.ry + 90) / 90) * 90 + 28, rx: -16, duration: 1.1, ease: 'expo.inOut' }, 0);
+  };
+  const closeSoon = () => { clearTimeout(dk.t); dk.t = setTimeout(() => setOpen(false), CLOSE_AFTER); };
   // keyboard: tabbing onto a side opens the small cube
   bc.addEventListener('focusin', () => docked() && setOpen(true));
   bc.addEventListener('focusout', () => docked() && closeSoon());
@@ -167,8 +183,7 @@ export function makeCube({ live, getLenis }) {
       else if (dk.open && !down && ctype !== 'touch' && !bc.contains(document.activeElement)) {
         if (near()) { clearTimeout(dk.t); dk.leaving = false; } else if (!dk.leaving) { dk.leaving = true; closeSoon(); }
       }
-      else if (!dk.open && ctype !== 'touch' && near()) setOpen(true);
-      dk.o += ((dk.open ? 1 : 0) - dk.o) * (RM ? 1 : .14);
+      else if (!dk.open && dk.o < .35 && ctype !== 'touch' && near()) setOpen(true); // reopen only once it is back in the corner
       const [rx0, ry0] = restPos(), [dx, dy] = dockPos(), [ox, oy] = openPos(), sm = smallPx() / bc.offsetWidth;
       const cx = dx + (ox - dx) * dk.o, cy = dy + (oy - dy) * dk.o, cs = sm + (1 - sm) * dk.o;
       disp.x = rx0 + (cx - rx0) * dk.p; disp.y = ry0 + (cy - ry0) * dk.p; disp.s = 1 + (cs - 1) * dk.p;
