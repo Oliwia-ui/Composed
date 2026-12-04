@@ -96,25 +96,6 @@
   transform: translateX(2.4vw)
 }
 
-.wthumb,
-.wthumb.vis {
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: min(24vw, 340px);
-  aspect-ratio: 4/3;
-  z-index: 30;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(.85) rotate(-3deg);
-  transition: opacity .25s, transform .45s cubic-bezier(.2, .7, .1, 1)
-}
-
-.wthumb.on {
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(1) rotate(0)
-}
-
 .plg {
   margin: 10vh 0 0 calc(var(--cross) - var(--gut));
   display: grid;
@@ -168,9 +149,5 @@
 
   #work .help {
     max-width: none
-  }
-
-  .wthumb {
-    display: none
   }
 }

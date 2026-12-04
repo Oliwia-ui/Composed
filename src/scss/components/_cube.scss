@@ -250,10 +250,6 @@ html:not(.noblend) body:not(.deep) main {
   --bgc: #050506
 }
 
-html:not(.noblend) body:not(.deep) main .wthumb {
-  filter: invert(1)
-}
-
 /* Safari / iPhone can't blend this page reliably: keep the text plain and quiet the cube behind it once you scroll past the start */
 html.noblend.past .bg3d:not(.away) {
   opacity: .2

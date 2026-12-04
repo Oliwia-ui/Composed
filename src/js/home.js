@@ -6,7 +6,6 @@ import { startTypeplay } from './lib/typeplay.js';
 import { ScrollTrigger, smoothScroll, getLenis, markTransition } from './lib/motion.js';
 import { makeCube } from './home/cube.js';
 import { heroIntro, scenes } from './home/scenes.js';
-import { workThumb } from './home/work-thumb.js';
 import { startSnow } from './home/snow.js';
 
 // Safari: once you scroll past the start, quiet the cube behind the text
@@ -44,7 +43,6 @@ document.querySelectorAll('.ghost').forEach(wordify);
 [wordEl, $('#about .row'), $('#swap')].forEach(el => el && (el.dataset.ty = ''));
 startTypeplay();
 
-workThumb();
 markTransition(document.querySelectorAll('.wlist a'));
 
 if (RM) {
