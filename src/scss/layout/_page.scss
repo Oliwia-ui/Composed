@@ -197,6 +197,10 @@
   max-width: 100%
 }
 
+.bhint .to {
+  display: none
+}
+
 @include phone {
   .bcube {
     --b: min(62vw, 40vh)
@@ -227,10 +231,6 @@
   .bhint .to {
     display: inline
   }
-}
-
-.bhint .to {
-  display: none
 }
 
 // the link type ("live site", "code", "study") sits right after the name, not loose in the row

@@ -1,4 +1,4 @@
-// Fixed chrome: logo, depth readout.
+// Fixed chrome: name and page links.
 /* ---------- fixed chrome ---------- */
 .hdr {
   position: fixed;
@@ -11,7 +11,7 @@
   font-weight: 700;
   letter-spacing: -.04em;
   font-size: 15px;
-  color: var(--ghost);
+  color: var(--ink);
   pointer-events: none
 }
 
@@ -23,7 +23,20 @@
 
 .hdr a:hover,
 .hdr a:focus-visible {
-  color: var(--ink)
+  color: var(--dot)
+}
+
+/* page links sit left of the small cube, which docks in the top-right corner */
+.hdr .hnav {
+  display: flex;
+  gap: 18px;
+  margin-right: 92px;
+  font-weight: 600
+}
+
+.hdr .hnav a {
+  padding: 12px 0;
+  margin: -12px 0
 }
 
 .hdr .sq {
@@ -40,13 +53,3 @@
   gap: 14px
 }
 
-.depth {
-  position: fixed;
-  right: var(--gutR);
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  z-index: 50;
-  font: 500 11px/1 var(--mono);
-  color: var(--dot);
-  letter-spacing: .02em;
-  transition: color .6s
-}

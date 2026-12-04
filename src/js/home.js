@@ -1,6 +1,7 @@
 // Home: the scroll story with the cube as navigation.
 import '../scss/main.scss';
 import { RM, $ } from './lib/env.js';
+import { copyButtons } from './lib/copy.js';
 import { letters, words, typeify, wordify } from './lib/text.js';
 import { startTypeplay } from './lib/typeplay.js';
 import { ScrollTrigger, smoothScroll, getLenis, markTransition } from './lib/motion.js';
@@ -57,3 +58,4 @@ if (RM) {
   addEventListener('resize', () => { fit(); ScrollTrigger.refresh(); });
   document.fonts && document.fonts.ready.then(() => { fit(); ScrollTrigger.refresh(); });
 }
+copyButtons();

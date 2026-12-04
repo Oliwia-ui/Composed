@@ -13,13 +13,6 @@ export function heroIntro({ L }) {
 }
 
 export function scenes({ L, sayW, helpW, quietW, overW, Es }) {
-  /* depth readout: the page is a dive */
-  const depthEl = $('#depth');
-  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: s => {
-    const p = s.progress, d = p < .82 ? p / .82 * 32 : 32 - (p - .82) / .18 * 32;
-    depthEl.textContent = (p > .98 ? 0 : d).toFixed(1) + ' m';
-  } });
-
   // every pinned section gets this much extra scroll at the end, so it rests a moment before the next one comes in
   const HOLD = 1.35;
   const pad = tl => tl.to({}, { duration: HOLD - 1 }, 1);
@@ -39,7 +32,8 @@ export function scenes({ L, sayW, helpW, quietW, overW, Es }) {
     onUpdate: s => { const n = Math.round(gsap.utils.mapRange(.45, .95, 0, Es.length, Math.min(1, s.progress * HOLD))); Es.forEach((e, i) => e.classList.toggle('on', i < n)); } } });
   atl.from('#about .hline.a', { scaleX: 0, duration: .2 }, 0)
     .from('#about .list div', { xPercent: -8, opacity: 0, stagger: .04, duration: .15 }, 0);
-  sayW.forEach((w, k) => atl.to(w, { opacity: 1, duration: .02 }, .12 + k * .06));
+  // the sentence is complete by 75% of the section, so the pause at the end shows all of it
+  sayW.forEach((w, k) => atl.to(w, { opacity: 1, duration: .02 }, .1 + k * (.63 / Math.max(1, sayW.length - 1))));
   atl.from('#about .hline.b', { scaleX: 0, duration: .3 }, .4)
     .to('#about .list', { yPercent: -10, duration: 1 }, 0);
   pad(atl);

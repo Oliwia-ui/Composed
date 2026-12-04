@@ -1,6 +1,7 @@
 // About, selected work, process, playground and hello: one script for every cube side.
 import '../scss/main.scss';
 import { RM, $, shuffle, matchCanvas } from './lib/env.js';
+import { copyButtons } from './lib/copy.js';
 import { letters } from './lib/text.js';
 import { startTypeplay } from './lib/typeplay.js';
 import { gsap, smoothScroll, markTransition } from './lib/motion.js';
@@ -26,3 +27,4 @@ if (!RM) {
   gsap.from(page.querySelectorAll('article.on .mpanel:not([hidden]) .pgrid, article.on > .pgrid, article.on > .modes'), { y: 40, opacity: 0, duration: 1, stagger: .12, ease: 'expo.out', delay: .2 });
   smoothScroll();
 }
+copyButtons();
